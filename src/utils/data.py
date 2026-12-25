@@ -33,7 +33,8 @@ ticker_metrics: Dict[str, Dict[str, Any]] = {}
 _unavailable_tickers: set[str] = set()
 
 TIINGO_TOKEN = os.environ.get("TIINGO_TOKEN")
-TIINGO_TICKERS = {"SPLG"}
+# Tickers whose Yahoo price history is broken/missing; fetched from Tiingo instead
+TIINGO_TICKERS: set[str] = set()
 
 
 def _fetch_tiingo(ticker: str) -> pd.DataFrame:

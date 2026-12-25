@@ -13,6 +13,7 @@ from src.report.calcs import (
     calculate_portfolio_pnl_history,
     calculate_portfolio_risk_metrics,
     process_stock_splits,
+    process_ticker_renames,
 )
 
 
@@ -102,6 +103,38 @@ def test_process_stock_splits() -> None:
     result = process_stock_splits(data, pd.DataFrame(columns=["ticker"]))
     expected = data
     assert_frame_equal(result, expected)
+
+
+def test_process_ticker_renames() -> None:
+    data = pd.DataFrame({"ticker": ["SPLG", "SPYM", "VOO"], "quantity": [1, 2, 3]})
+    result = process_ticker_renames(data, {"SPLG": "SPYM"})
+    assert result["ticker"].to_list() == ["SPYM", "SPYM", "VOO"]
+
+
+def test_calculate_portfolio_pnl_renamed_ticker(mocker: Any) -> None:
+    # Trades under the old and new symbol are one position, priced under the new symbol
+    ticker_data = pd.DataFrame(
+        {"Close": [100.0, 110.0, 120.0]},
+        index=pd.date_range(start="2023-01-01", periods=3),
+    )
+    mock_get = mocker.patch(
+        "src.report.calcs.get_ticker_data", return_value=ticker_data
+    )
+    mocker.patch("src.report.calcs.TICKER_RENAMES", {"SPLG": "SPYM"})
+
+    data = pd.DataFrame(
+        {
+            "date": [pd.Timestamp("2023-01-01"), pd.Timestamp("2023-01-02")],
+            "ticker": ["SPLG", "SPYM"],
+            "quantity": [10, 10],
+            "price": [100.0, 110.0],
+        }
+    )
+
+    result = calculate_portfolio_pnl(data, datetime(2023, 1, 3))
+    assert set(result["ticker"]) == {"SPYM"}
+    assert result["cumulative_quantity"].iloc[-1] == 20.0
+    mock_get.assert_called_once_with("SPYM")
 
 
 def test_calculate_portfolio_pnl(mocker: Any) -> None:
