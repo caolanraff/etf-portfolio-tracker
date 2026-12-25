@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import quantstats as qs
 
-from src.cli.const import MARK_PRICE, STOCK_SPLITS
+from src.cli.const import MARK_PRICE, STOCK_SPLITS, TICKER_RENAMES
 from src.utils.data import get_ticker_data
 from src.utils.types import DictFrame, Frame, Time
 
@@ -84,6 +84,12 @@ def calculate_costs_and_proceeds(ticker: str, df: Frame, end_date: Time) -> Fram
     return res
 
 
+def process_ticker_renames(df: Frame, renames: dict[str, str]) -> Frame:
+    """Replace old tickers with their current symbol, so prices and metrics are fetched under the live ticker."""
+    df["ticker"] = df["ticker"].replace(renames)
+    return df
+
+
 def process_stock_splits(df: Frame, stock_splits: Frame) -> Frame:
     """Apply stock splits to the given DataFrame."""
     unique_tickers = set(df["ticker"].to_list())
@@ -119,6 +125,8 @@ def calculate_portfolio_pnl(df: Frame, end_date: Time) -> Frame:
     Frame: DataFrame with calculated portfolio PnL, cost, value, and PnL percentage.
     """
     df["date"] = pd.to_datetime(df["date"])
+    # Map renamed tickers first, so trades under the old and new symbol aggregate together
+    df = process_ticker_renames(df, TICKER_RENAMES)
     # Aggregate the trades by date, ticker
     df = (
         df.groupby(["date", "ticker"])

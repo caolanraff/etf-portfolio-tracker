@@ -22,3 +22,7 @@ CHART_PALETTE = [
 ]
 
 STOCK_SPLITS = {"ticker": ["SOXX"], "date": ["2024-03-07"], "ratio": [3]}
+
+# Old ticker -> current ticker, for ETFs whose symbol has changed. Applied to trades before
+# STOCK_SPLITS, so split entries (and everything downstream) should use the current ticker.
+TICKER_RENAMES = {"SPLG": "SPYM"}  # SPDR Portfolio S&P 500, renamed Oct 2025

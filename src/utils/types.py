@@ -1,11 +1,10 @@
 """Type definitions."""
 
 from datetime import date, datetime
-from typing import Dict
+from typing import Dict, TypeAlias
 
 import numpy as np
 import pandas as pd
-from typing import TypeAlias
 
 DictFrame = Dict[str, pd.DataFrame]
 Frame: TypeAlias = pd.DataFrame

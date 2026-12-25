@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.cli.const import MARK_PRICE, STOCK_SPLITS
+from src.cli.const import MARK_PRICE, STOCK_SPLITS, TICKER_RENAMES
 from src.utils.data import get_ticker_data
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -39,6 +39,7 @@ def positions_for_trades(trades: pd.DataFrame) -> pd.DataFrame:
     """Return net position and weighted-average buy price per ticker."""
     trades = trades.copy()
     trades["date"] = pd.to_datetime(trades["date"])
+    trades["ticker"] = trades["ticker"].replace(TICKER_RENAMES)
     trades = process_stock_splits(trades, pd.DataFrame(STOCK_SPLITS))
 
     position = trades.groupby("ticker")["quantity"].sum()
